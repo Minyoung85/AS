@@ -10,6 +10,8 @@ extends Node2D
 const UnitDB = preload("res://scripts/core/unit_db.gd")
 const Battle = preload("res://scripts/core/battle.gd")
 const AI = preload("res://scripts/core/ai.gd")
+## 웹에서는 시스템 글꼴을 쓸 수 없으므로 한글 글꼴을 직접 포함한다 (Pretendard, OFL)
+const UI_FONT = preload("res://assets/fonts/Pretendard-Regular.subset.woff2")
 
 const SCENARIO_PATH := "res://data/scenarios/demo.json"
 const PLAYER_SIDE := "blue"
@@ -326,9 +328,9 @@ func _draw_unit(u) -> void:
 	var side := Vector2(-f.y, f.x) * 7.0
 	draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), Color.WHITE)
 
-	var font := ThemeDB.fallback_font
+	var font: Font = UI_FONT
 	var short: String = db.get_raw(u.unit_id).get("short", u.unit_id)
-	draw_string(font, r.position + Vector2(3, 15), short, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 6, 12, Color.WHITE)
+	draw_string(font, r.position + Vector2(2, 14), short, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 4, 11, Color.WHITE)
 	draw_string(font, r.position + Vector2(3, r.size.y - 4), str(u.strength), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, 22, Color.WHITE)
 	for i in u.veterancy:
 		draw_circle(r.position + Vector2(7 + i * 8, r.size.y - 10), 3.0, Color.GOLD)
