@@ -8,6 +8,7 @@ const TEST_FILES := [
 	"res://tests/test_combat.gd",
 	"res://tests/test_fusion.gd",
 	"res://tests/test_turn_manager.gd",
+	"res://tests/test_battle.gd",
 ]
 
 var passed := 0

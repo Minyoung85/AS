@@ -5,24 +5,37 @@
     "armor.*.slope_deg": "수직면 기준 경사각 (도). 유효장갑 = mm / cos(slope)",
     "gun.pen_mm": "거리(m)별 관통력 (mm), 수직 장갑판 기준",
     "upgrades_to": "카드 개량 시 진화하는 역사적 후속형",
-    "verified": "false = 근사치. 자료 출처 확인 전까지 밸런스 기준으로 쓰지 말 것"
+    "verified": "false = 근사치. 자료 출처 확인 전까지 밸런스 기준으로 쓰지 말 것",
+    "short": "화면 표시용 짧은 이름"
   },
   "units": [
     {
       "id": "t34_76_1941",
       "name": "T-34/76 (1941)",
+      "short": "T-34/76",
       "nation": "USSR",
       "class": "medium_tank",
       "weight_t": 26.5,
       "crew": 4,
       "speed_road_kmh": 54,
       "armor": {
-        "front": { "mm": 45, "slope_deg": 60 },
-        "side": { "mm": 40, "slope_deg": 40 }
+        "front": {
+          "mm": 45,
+          "slope_deg": 60
+        },
+        "side": {
+          "mm": 40,
+          "slope_deg": 40
+        }
       },
       "gun": {
         "name": "76.2mm F-34",
-        "pen_mm": { "100": 75, "500": 69, "1000": 61, "1500": 54 }
+        "pen_mm": {
+          "100": 75,
+          "500": 69,
+          "1000": 61,
+          "1500": 54
+        }
       },
       "upgrades_to": "t34_85",
       "upgrade_min_vet": 3,
@@ -32,18 +45,30 @@
     {
       "id": "t34_85",
       "name": "T-34-85",
+      "short": "T-34-85",
       "nation": "USSR",
       "class": "medium_tank",
       "weight_t": 32.0,
       "crew": 5,
       "speed_road_kmh": 54,
       "armor": {
-        "front": { "mm": 45, "slope_deg": 60 },
-        "side": { "mm": 45, "slope_deg": 40 }
+        "front": {
+          "mm": 45,
+          "slope_deg": 60
+        },
+        "side": {
+          "mm": 45,
+          "slope_deg": 40
+        }
       },
       "gun": {
         "name": "85mm ZiS-S-53",
-        "pen_mm": { "100": 111, "500": 102, "1000": 94, "1500": 86 }
+        "pen_mm": {
+          "100": 111,
+          "500": 102,
+          "1000": 94,
+          "1500": 86
+        }
       },
       "source": "TODO",
       "verified": false
@@ -51,18 +76,30 @@
     {
       "id": "m4a3_75",
       "name": "M4A3 Sherman (75mm)",
+      "short": "M4A3",
       "nation": "USA",
       "class": "medium_tank",
       "weight_t": 30.3,
       "crew": 5,
       "speed_road_kmh": 42,
       "armor": {
-        "front": { "mm": 51, "slope_deg": 56 },
-        "side": { "mm": 38, "slope_deg": 0 }
+        "front": {
+          "mm": 51,
+          "slope_deg": 56
+        },
+        "side": {
+          "mm": 38,
+          "slope_deg": 0
+        }
       },
       "gun": {
         "name": "75mm M3",
-        "pen_mm": { "100": 91, "500": 85, "1000": 76, "1500": 69 }
+        "pen_mm": {
+          "100": 91,
+          "500": 85,
+          "1000": 76,
+          "1500": 69
+        }
       },
       "upgrades_to": "m4a3e8",
       "upgrade_min_vet": 3,
@@ -72,18 +109,30 @@
     {
       "id": "m4a3e8",
       "name": "M4A3E8 Sherman (76mm)",
+      "short": "M4E8",
       "nation": "USA",
       "class": "medium_tank",
       "weight_t": 33.7,
       "crew": 5,
       "speed_road_kmh": 42,
       "armor": {
-        "front": { "mm": 64, "slope_deg": 47 },
-        "side": { "mm": 38, "slope_deg": 0 }
+        "front": {
+          "mm": 64,
+          "slope_deg": 47
+        },
+        "side": {
+          "mm": 38,
+          "slope_deg": 0
+        }
       },
       "gun": {
         "name": "76mm M1A2",
-        "pen_mm": { "100": 116, "500": 106, "1000": 93, "1500": 88 }
+        "pen_mm": {
+          "100": 116,
+          "500": 106,
+          "1000": 93,
+          "1500": 88
+        }
       },
       "source": "TODO",
       "verified": false
@@ -91,18 +140,30 @@
     {
       "id": "pz4_h",
       "name": "Panzer IV Ausf. H",
+      "short": "Pz IV H",
       "nation": "Germany",
       "class": "medium_tank",
       "weight_t": 25.0,
       "crew": 5,
       "speed_road_kmh": 38,
       "armor": {
-        "front": { "mm": 80, "slope_deg": 10 },
-        "side": { "mm": 30, "slope_deg": 0 }
+        "front": {
+          "mm": 80,
+          "slope_deg": 10
+        },
+        "side": {
+          "mm": 30,
+          "slope_deg": 0
+        }
       },
       "gun": {
         "name": "7.5cm KwK 40 L/48",
-        "pen_mm": { "100": 106, "500": 96, "1000": 85, "1500": 74 }
+        "pen_mm": {
+          "100": 106,
+          "500": 96,
+          "1000": 85,
+          "1500": 74
+        }
       },
       "source": "TODO",
       "verified": false
@@ -110,18 +171,30 @@
     {
       "id": "tiger1",
       "name": "Tiger I",
+      "short": "Tiger I",
       "nation": "Germany",
       "class": "heavy_tank",
       "weight_t": 57.0,
       "crew": 5,
       "speed_road_kmh": 38,
       "armor": {
-        "front": { "mm": 100, "slope_deg": 9 },
-        "side": { "mm": 80, "slope_deg": 0 }
+        "front": {
+          "mm": 100,
+          "slope_deg": 9
+        },
+        "side": {
+          "mm": 80,
+          "slope_deg": 0
+        }
       },
       "gun": {
         "name": "8.8cm KwK 36 L/56",
-        "pen_mm": { "100": 120, "500": 110, "1000": 100, "1500": 91 }
+        "pen_mm": {
+          "100": 120,
+          "500": 110,
+          "1000": 100,
+          "1500": 91
+        }
       },
       "source": "TODO",
       "verified": false

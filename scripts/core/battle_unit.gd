@@ -7,6 +7,8 @@ var side: String
 var unit_id: String
 var veterancy: int
 var pos: Vector2i
+## 차체가 향한 방향. 정면/측면 피격 판정에 쓴다.
+var facing := Vector2i(1, 0)
 var strength: int = MAX_STRENGTH
 var moved := false
 var attacked := false
