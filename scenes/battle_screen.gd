@@ -28,10 +28,11 @@ const TERRAIN_NAMES := {
 	"plain": "평지", "road": "도로", "city": "도시",
 	"forest": "숲", "hill": "언덕", "water": "강",
 }
-const TERRAIN_COLORS := {
-	"plain": Color("8fae6b"), "road": Color("c9b48a"), "city": Color("9c9c9c"),
-	"forest": Color("4f7a3a"), "hill": Color("a8905e"), "water": Color("4a7fb0"),
-}
+## 지형 타일 이미지 변형 개수 (tools/gen_art.py와 맞춘다). 도로는 평지 위에 코드로 그린다.
+const TILE_VARIANTS := {"plain": 3, "forest": 3, "hill": 2, "water": 2, "city": 2}
+const ROAD_COLOR := Color("c8b080")
+const ROAD_EDGE := Color("9c8558")
+const BRIDGE_COLOR := Color("8a6a45")
 
 var db: UnitDB
 var battle: Battle
@@ -40,6 +41,8 @@ var reach: Dictionary = {}
 var targets: Array = []
 var pending_target = null
 var busy := false
+var _unit_tex: Dictionary = {}
+var _tile_tex: Dictionary = {}
 
 var _turn_label: Label
 var _info_label: Label
@@ -55,6 +58,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	battle = Battle.from_scenario(db, scenario, rng)
+	_load_art()
 	_build_ui()
 	_show_text("유닛을 탭해서 선택하세요.")
 	_refresh()
@@ -268,16 +272,31 @@ func _show_tile_info(cell: Vector2i) -> void:
 
 # ---------------------------------------------------------------- 그리기
 
+func _load_art() -> void:
+	for id in db.unit_ids():
+		var path := "res://assets/units/%s.svg" % id
+		if ResourceLoader.exists(path):
+			_unit_tex[id] = load(path)
+	for terrain in TILE_VARIANTS:
+		var list: Array = []
+		for v in TILE_VARIANTS[terrain]:
+			list.append(load("res://assets/tiles/%s_%d.svg" % [terrain, v]))
+		_tile_tex[terrain] = list
+
+
 func _rect(p: Vector2i) -> Rect2:
 	return Rect2(ORIGIN + Vector2(p * TILE), Vector2(TILE, TILE))
+
+
+func _variant(p: Vector2i, n: int) -> int:
+	return absi(p.x * 73856093 ^ p.y * 19349663) % n
 
 
 func _draw() -> void:
 	var g = battle.grid
 	for y in g.height:
 		for x in g.width:
-			var p := Vector2i(x, y)
-			_draw_terrain(p, g.get_terrain(p))
+			_draw_terrain(Vector2i(x, y))
 	for c in reach:
 		draw_rect(_rect(c), Color(0.35, 0.65, 1.0, 0.45))
 	for t in targets:
@@ -291,46 +310,78 @@ func _draw() -> void:
 		draw_rect(_rect(pending_target.pos).grow(-1), Color(1.0, 0.9, 0.2), false, 5.0)
 
 
-func _draw_terrain(p: Vector2i, terrain: String) -> void:
+func _is_road(p: Vector2i) -> bool:
+	return battle.grid.in_bounds(p) and battle.grid.get_terrain(p) in ["road", "city"]
+
+
+func _is_water(p: Vector2i) -> bool:
+	return battle.grid.in_bounds(p) and battle.grid.get_terrain(p) == "water"
+
+
+func _draw_tile_tex(p: Vector2i, terrain: String) -> void:
+	var list: Array = _tile_tex[terrain]
+	draw_texture_rect(list[_variant(p, list.size())], _rect(p), false)
+
+
+func _draw_terrain(p: Vector2i) -> void:
+	var terrain: String = battle.grid.get_terrain(p)
 	var r := _rect(p)
-	draw_rect(r, TERRAIN_COLORS[terrain])
-	var c := r.get_center()
-	match terrain:
-		"forest":
-			for o in [Vector2(-14, 8), Vector2(12, 10), Vector2(0, -12)]:
-				draw_circle(c + o, 10.0, Color("355a26"))
-		"hill":
-			draw_colored_polygon(PackedVector2Array([
-				c + Vector2(-22, 16), c + Vector2(0, -16), c + Vector2(22, 16)]), Color("8a7448"))
-		"city":
-			for o in [Vector2(-16, -10), Vector2(4, -16), Vector2(-6, 8)]:
-				draw_rect(Rect2(c + o, Vector2(14, 14)), Color("6e6e6e"))
-		"water":
-			for dy in [-10, 8]:
-				draw_line(c + Vector2(-20, dy), c + Vector2(20, dy), Color("7aa7d0"), 2.0)
-	draw_rect(r, Color(0, 0, 0, 0.18), false, 1.0)
+	if terrain != "road":
+		_draw_tile_tex(p, terrain)
+	else:
+		# 강 위의 도로는 다리로 그린다
+		var bridge := (_is_water(p + Vector2i.UP) and _is_water(p + Vector2i.DOWN)) \
+				or (_is_water(p + Vector2i.LEFT) and _is_water(p + Vector2i.RIGHT))
+		_draw_tile_tex(p, "water" if bridge else "plain")
+		var c := r.get_center()
+		var half := 11.0
+		var color := BRIDGE_COLOR if bridge else ROAD_COLOR
+		draw_rect(Rect2(c - Vector2(half, half), Vector2(half * 2, half * 2)), color)
+		for d in ROAD_DIRS:
+			if _is_road(p + d) or (bridge and not _is_water(p + d)):
+				var a := c + Vector2(d) * half
+				var b := c + Vector2(d) * (TILE / 2.0)
+				var perp := Vector2(-d.y, d.x) * half
+				draw_colored_polygon(PackedVector2Array([a + perp, b + perp, b - perp, a - perp]), color)
+				draw_line(a + perp, b + perp, ROAD_EDGE, 1.5)
+				draw_line(a - perp, b - perp, ROAD_EDGE, 1.5)
+		if bridge:
+			var horizontal := _is_water(p + Vector2i.UP)
+			for i in range(-4, 5):
+				var o := float(i) * 7.0
+				if horizontal:
+					draw_line(r.position + Vector2(TILE / 2.0 + o, 21), r.position + Vector2(TILE / 2.0 + o, 43), Color("6b5033"), 1.0)
+				else:
+					draw_line(r.position + Vector2(21, TILE / 2.0 + o), r.position + Vector2(43, TILE / 2.0 + o), Color("6b5033"), 1.0)
+	draw_rect(r, Color(0, 0, 0, 0.12), false, 1.0)
+
+
+const ROAD_DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
 func _draw_unit(u) -> void:
-	var r := _rect(u.pos).grow(-7)
-	var col: Color = SIDE_COLORS[u.side]
-	if u.side == battle.tm.current_side() and u.attacked:
-		col = col.darkened(0.45)
-	draw_rect(r, col)
-	draw_rect(r, Color.BLACK, false, 2.0)
+	var r := _rect(u.pos)
+	var side_col: Color = SIDE_COLORS[u.side]
+	var done: bool = u.side == battle.tm.current_side() and u.attacked
 
-	# 차체 방향 표시
-	var c := r.get_center()
-	var f := Vector2(u.facing)
-	var half := r.size.x / 2.0
-	var tip := c + f * (half + 5.0)
-	var base := c + f * (half - 5.0)
-	var side := Vector2(-f.y, f.x) * 7.0
-	draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), Color.WHITE)
+	# 진영 받침: 아군 파랑, 적군 빨강
+	var plate := r.grow(-3)
+	draw_rect(plate, Color(side_col, 0.35))
+	draw_rect(plate, side_col.lightened(0.15), false, 2.5)
+
+	# 전차 이미지 (오른쪽을 향하게 그려져 있으므로 차체 방향만큼 회전)
+	var tex: Texture2D = _unit_tex.get(u.unit_id)
+	if tex != null:
+		draw_set_transform(r.get_center(), Vector2(u.facing).angle(), Vector2.ONE)
+		draw_texture_rect(tex, Rect2(-TILE / 2.0, -TILE / 2.0, TILE, TILE), false,
+				Color(0.55, 0.55, 0.55) if done else Color.WHITE)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	var font: Font = UI_FONT
-	var short: String = db.get_raw(u.unit_id).get("short", u.unit_id)
-	draw_string(font, r.position + Vector2(2, 14), short, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 4, 11, Color.WHITE)
-	draw_string(font, r.position + Vector2(3, r.size.y - 4), str(u.strength), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, 22, Color.WHITE)
+	# 전력 표시
+	var chip := Rect2(r.position + Vector2(TILE - 25, TILE - 21), Vector2(22, 18))
+	draw_rect(chip, Color(0, 0, 0, 0.7))
+	draw_string(font, chip.position + Vector2(0, 15), str(u.strength), HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, 15, Color.WHITE)
+	# 숙련도
 	for i in u.veterancy:
-		draw_circle(r.position + Vector2(7 + i * 8, r.size.y - 10), 3.0, Color.GOLD)
+		draw_circle(r.position + Vector2(9 + i * 7, TILE - 9), 2.8, Color.GOLD)
